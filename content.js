@@ -1,6 +1,7 @@
 // All copy and chat scripts, one block per language. Everything here is fictional.
 // Source of truth for wording: Paper file "Pinejay Showcase Site", page 「提案 · 待评审」.
 const NANOCLAW = 'https://github.com/qwibitai/nanoclaw';
+const SNAPSHOT = 'https://github.com/gegeji/pinejay-snapshot';
 
 window.CONTENT = {
   en: {
@@ -150,6 +151,11 @@ window.CONTENT = {
             "href": "https://github.com/qwibitai/nanoclaw"
           },
           " and runs on my own server."
+        ],
+        [
+          "The source code is published as a reference implementation: ",
+          { "text": "pinejay-snapshot", "href": SNAPSHOT },
+          "."
         ],
         "I talk to Pinejay mostly in a Telegram group. Each topic in the group is handled by its own AI assistant, and each assistant runs in its own sealed-off space (Docker or Apple Container). The API credentials stay on the host; the assistants call the APIs through a gateway and never touch the sensitive credentials themselves.",
         "Why not let it run on the whole computer? The assistants run commands and edit files on their own, with wide access. In a sealed-off space, an assistant that makes a mistake, or is misled by malicious text on a web page, can at most break its own space, and the other assistants are unaffected. The cost is that they can’t freely use the computer’s apps and files; each permission has to be set up separately."
@@ -418,6 +424,7 @@ window.CONTENT = {
       body: [
         "I decide what to design and build. The actual design, code, checking and deploying are done by Claude Code and Codex.",
         "Every change is first registered as a work item that says what counts as done. The AI that wrote the code can’t declare it done; another AI checks it from scratch, and it goes live only when every acceptance criterion passes.",
+        ["The code made this way is published as a snapshot: ", { text: "pinejay-snapshot", href: SNAPSHOT }, "."],
       ],
       label: "Example: today’s change to the weather digest",
       demo: {
@@ -583,6 +590,11 @@ window.CONTENT = {
             "href": "https://github.com/qwibitai/nanoclaw"
           },
           " 开发，运行在我自己的服务器上。"
+        ],
+        [
+          "参考实现的源码已公开：",
+          { "text": "pinejay-snapshot", "href": SNAPSHOT },
+          "。"
         ],
         "Pinejay 主要通过 Telegram 群进行交互。Telegram 群里每个话题由一个单独的 AI 智能体助手负责，每个助手在自己的隔离环境（Docker 或者 Apple Container）里运行。API 凭据只保存在主机上，智能体通过网关调用而无需直接接触敏感凭据。",
         "为什么不让它直接在整台电脑上运行？这些助手能够自己执行命令、修改文件，拥有很大的访问权限。放在隔离环境里，一个助手即使出错，或者被网页上的恶意文字误导，它最多弄坏自己的环境，也不会影响其他助手。代价是它们不能随手使用电脑上的软件和文件，需要单独配置权限。"
@@ -837,7 +849,7 @@ window.CONTENT = {
     },
     built: {
       title: "Pinejay\n是怎么开发的",
-      body: ["我来决定设计和开发什么内容。具体的设计、写代码、检查和上线的工作，交给 Claude Code 和 Codex 完成。", "每个改动先登记成一个事项，写清楚怎样才算做完。写代码的 AI 不能自己说做完了，要由另一个 AI 从头检查一遍，每一条验收标准通过了才能上线。"],
+      body: ["我来决定设计和开发什么内容。具体的设计、写代码、检查和上线的工作，交给 Claude Code 和 Codex 完成。", "每个改动先登记成一个事项，写清楚怎样才算做完。写代码的 AI 不能自己说做完了，要由另一个 AI 从头检查一遍，每一条验收标准通过了才能上线。", ["这样做出来的代码以快照形式公开：", { text: "pinejay-snapshot", href: SNAPSHOT }, "。"]],
       label: "例子：今天的天气早报改动",
       demo: {
         id: 'DEV-4f2a91c0',
@@ -1002,6 +1014,11 @@ window.CONTENT = {
             "href": "https://github.com/qwibitai/nanoclaw"
           },
           " 為基礎開發，運行在我自己的伺服器上。"
+        ],
+        [
+          "參考實現的原始碼已公開：",
+          { "text": "pinejay-snapshot", "href": SNAPSHOT },
+          "。"
         ],
         "Pinejay 主要透過 Telegram 群組互動。群組裡每個話題由一個獨立的 AI 智能體助理負責，每個助理在自己的隔離環境（Docker 或 Apple Container）裡運行。API 憑證只保存在主機上，智能體經網關呼叫，不會直接接觸敏感憑證。",
         "為甚麼不讓它直接在整部電腦上運行？這些助理能自己執行指令、修改檔案，權限很大。放在隔離環境裡，一個助理即使出錯，或被網頁上的惡意文字誤導，最多弄壞自己的環境，也不會影響其他助理。代價是它們不能隨手使用電腦上的軟件和檔案，需要逐項設定權限。"
@@ -1256,7 +1273,7 @@ window.CONTENT = {
     },
     built: {
       title: "Pinejay\n是怎樣開發的",
-      body: ["我來決定設計和開發甚麼內容。具體的設計、寫程式、檢查和上線工作，交給 Claude Code 和 Codex 完成。", "每項改動先登記成一個事項，寫清楚怎樣才算完成。寫程式的 AI 不能自己說已完成，要由另一個 AI 從頭檢查一遍，每一條驗收標準都通過才能上線。"],
+      body: ["我來決定設計和開發甚麼內容。具體的設計、寫程式、檢查和上線工作，交給 Claude Code 和 Codex 完成。", "每項改動先登記成一個事項，寫清楚怎樣才算完成。寫程式的 AI 不能自己說已完成，要由另一個 AI 從頭檢查一遍，每一條驗收標準都通過才能上線。", ["以這種方式做出來的程式碼以快照形式公開：", { text: "pinejay-snapshot", href: SNAPSHOT }, "。"]],
       label: "例子：今天的天氣早報改動",
       demo: {
         id: 'DEV-4f2a91c0',
@@ -1421,6 +1438,11 @@ window.CONTENT = {
             "href": "https://github.com/qwibitai/nanoclaw"
           },
           " をもとに開発し、自分のサーバーで動かしています。"
+        ],
+        [
+          "参照実装のソースコードを公開しています：",
+          { "text": "pinejay-snapshot", "href": SNAPSHOT },
+          "。"
         ],
         "Pinejay とは主に Telegram のグループでやり取りします。グループのトピックごとに専用の AI エージェントがいて、それぞれ自分の隔離環境（Docker または Apple Container）で動きます。API の認証情報はホストにだけ置き、エージェントはゲートウェイ経由で呼び出すので、認証情報に直接触れません。",
         "なぜパソコン全体で動かさないのか。アシスタントは自分でコマンドを実行し、ファイルを書き換えられるので、権限が大きいからです。隔離環境の中なら、ミスをしたり、Web ページの悪意ある文章にだまされたりしても、壊れるのはそのアシスタントの環境だけで、ほかのアシスタントには影響しません。その代わり、パソコンのアプリやファイルは自由に使えず、権限を個別に設定する必要があります。"
@@ -1675,7 +1697,7 @@ window.CONTENT = {
     },
     built: {
       title: "Pinejay の\n作り方",
-      body: ["何を設計し、何を作るかは私が決めます。実際の設計、コード、チェック、公開は Claude Code と Codex に任せています。", "変更はまず作業項目として登録し、何をもって完了とするかを書きます。コードを書いた AI は自分で完了と言えず、別の AI が最初から確認して、受け入れ条件をすべて満たしたときだけ公開されます。"],
+      body: ["何を設計し、何を作るかは私が決めます。実際の設計、コード、チェック、公開は Claude Code と Codex に任せています。", "変更はまず作業項目として登録し、何をもって完了とするかを書きます。コードを書いた AI は自分で完了と言えず、別の AI が最初から確認して、受け入れ条件をすべて満たしたときだけ公開されます。", ["こうして作ったコードは、スナップショットとして公開しています：", { text: "pinejay-snapshot", href: SNAPSHOT }, "。"]],
       label: "例：今日の天気レポートの変更",
       demo: {
         id: 'DEV-4f2a91c0',

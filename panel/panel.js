@@ -1440,15 +1440,12 @@
   function digestPlace(p) {
     const t = L().weather;
     const P = t.places[p];
-    const on = WEATHER[p].watch.filter((k) => S.weather.alerts[k]);
-    const shown = on.slice(0, 2);
-    const left = on.length - shown.length;
+    const shown = WEATHER[p].watch.filter((k) => S.weather.alerts[k]);
     return h('div', { class: 'dp' + (justAdded === p ? ' slide-in' : ''), 'data-digest': p },
       h('div', { class: 'dp-facts' },
         h('div', { class: 'dp-name' }, P.name),
         shown.map((k) => h('div', { class: 'dp-watch', 'data-watch': k }, h('span', { class: 'dp-line' }, P.watch[k][0]), P.watch[k][1] ? h('span', { class: 'dp-detail' }, P.watch[k][1]) : null)),
-        !shown.length ? h('div', { class: 'dp-detail' }, P.air || t.quiet) : null,
-        left > 0 ? h('div', { class: 'dp-more', 'data-k': 'left-out' }, t.leftOut(left)) : null),
+        !shown.length ? h('div', { class: 'dp-detail' }, P.air || t.quiet) : null),
       h('div', { class: 'dp-periods' },
         h('span', {}, wxIcon(WEATHER[p].icons[0]), P.day[0]), h('b', { class: 'num' }, P.day[1]),
         h('span', {}, wxIcon(WEATHER[p].icons[1]), P.night[0]), h('b', { class: 'num' }, P.night[1])));

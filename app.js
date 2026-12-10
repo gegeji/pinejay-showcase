@@ -486,7 +486,18 @@
         if (cur && i < cur.stage) cls = 'done';
         if (cur && i === cur.stage) cls = 'now' + (cur.tone === 'bad' ? ' bad' : cur.tone === 'good' ? ' good' : '');
         if (cur && cur.tone === 'live' && i <= cur.stage) cls = 'done';
-        return h('div', { class: 'wi-stage ' + cls }, h('div', { class: 'bar' }), h('span', {}, name));
+        const lineState = (edgeIdx) => {
+          if (!cur || edgeIdx > cur.stage) return '';
+          if (cur.tone === 'live') return ' done';
+          if (edgeIdx === cur.stage && cur.tone === 'bad') return ' bad';
+          if (edgeIdx === cur.stage && cur.tone === 'good') return ' good';
+          return ' done';
+        };
+        const track = h('div', { class: 'wi-track' },
+          h('div', { class: 'wi-seg l' + (i === 0 ? ' end' : lineState(i)) }),
+          h('div', { class: 'dot' }),
+          h('div', { class: 'wi-seg r' + (i === d.stages.length - 1 ? ' end' : lineState(i + 1)) }));
+        return h('div', { class: 'wi-stage ' + cls }, track, h('span', {}, name));
       }));
       const condState = cur && cur.cond;
       conds.hidden = !condState;

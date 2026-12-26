@@ -6,8 +6,10 @@
 
   const STORE = 'pinejay-panel-demo-v2';
   const LANG_KEY = 'pinejay-showcase-lang'; // shared with the showcase site
+  const THEME_KEY = 'pinejay-showcase-theme';
+  const THEMES = ['light', 'dark', 'system'];
   const LANGS = [['en', 'EN'], ['zh-CN', '简体'], ['zh-HK', '繁體'], ['ja', '日本語']];
-  const PAGES = ['chats', 'journal', 'review', 'diagrams', 'course', 'weather'];
+  const PAGES = ['overview', 'chats', 'journal', 'review', 'diagrams', 'course', 'weather'];
   const C = window.PANEL_COPY;
   for (let i = LANGS.length - 1; i >= 0; i -= 1) if (!C[LANGS[i][0]]) LANGS.splice(i, 1);
 
@@ -162,6 +164,11 @@
   }
 
   const ICONS = {
+    overview: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    arrowRight: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
     chats: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>',
     course: '<path d="M4 6.5 12 3l8 3.5-8 3.5-8-3.5Z"/><path d="M7 8.3v5.2c0 1.4 2.2 2.8 5 2.8s5-1.4 5-2.8V8.3"/><path d="M20 6.5v5"/>',
     journal: '<path d="M7 4h11v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-1h11"/><path d="M7 4a2 2 0 0 0-2 2v11"/><path d="M10 9h5M10 12.5h5"/>',
@@ -293,9 +300,41 @@
 
   // ── Routing ───────────────────────────────────────────────────────────────
 
+  function pickTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (THEMES.includes(saved)) return saved;
+    } catch (e) { /* ignore */ }
+    return 'light';
+  }
+  const darkMql = window.matchMedia('(prefers-color-scheme: dark)');
+  let theme = pickTheme();
+  function applyTheme() {
+    const resolved = theme === 'system' ? (darkMql.matches ? 'dark' : 'light') : theme;
+    document.documentElement.setAttribute('data-theme', resolved);
+    document.documentElement.style.colorScheme = resolved;
+  }
+  darkMql.addEventListener('change', () => { if (theme === 'system') applyTheme(); });
+  applyTheme();
+
+  function themeButtons() {
+    const t = L().ui;
+    const labels = t.themes || { light: 'Light', dark: 'Dark', system: 'Auto' };
+    const iconName = { light: 'sun', dark: 'moon', system: 'monitor' };
+    return h('div', { class: 'theme-switch', role: 'group', 'aria-label': t.themeLabel || 'Appearance' }, THEMES.map((mode) => h('button', {
+      type: 'button', 'aria-pressed': String(mode === theme), 'aria-label': labels[mode], title: labels[mode],
+      onclick: () => {
+        theme = mode;
+        try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* ignore */ }
+        applyTheme();
+        render();
+      },
+    }, icon(iconName[mode]), h('span', {}, labels[mode]))));
+  }
+
   function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-    const page = PAGES.includes(parts[0]) ? parts[0] : 'chats';
+    const page = PAGES.includes(parts[0]) ? parts[0] : 'overview';
     return { page, arg: parts[1] || null, arg2: parts[2] || null };
   }
   function go(hash) {
@@ -324,6 +363,7 @@
 
     document.getElementById('banner').replaceChildren(
       h('span', { class: 'banner-text' }, t.ui.banner),
+      h('a', { class: 'banner-tour', href: '../', 'data-k': 'banner-tour' }, t.ui.back),
       h('button', { type: 'button', class: 'banner-reset', 'data-k': 'reset', onclick: resetDemo }, t.ui.reset));
 
     const nav = PAGES.map((p) => h('a', {
@@ -333,7 +373,12 @@
     document.getElementById('rail').replaceChildren(
       h('div', { class: 'brand' }, h('img', { src: '../assets/pinejay-icon-64.png', alt: '', width: 28, height: 28 }), h('span', {}, 'Pinejay')),
       h('nav', { class: 'nav', 'aria-label': t.ui.pages }, nav),
-      h('div', { class: 'rail-foot' }, langButtons(), h('a', { class: 'back-tour', href: '../', 'data-k': 'tour' }, t.ui.back)));
+      h('div', { class: 'rail-foot' },
+        langButtons(),
+        themeButtons(),
+        h('div', { class: 'rail-links' },
+          h('a', { class: 'back-tour', href: '../', 'data-k': 'tour' }, t.ui.back),
+          h('a', { href: 'https://gegeji.github.io/' }, 'Wenxuan Xia'))));
 
     document.getElementById('topbar').replaceChildren(
       h('div', { class: 'brand' }, h('img', { src: '../assets/pinejay-icon-64.png', alt: '', width: 24, height: 24 }), h('span', {}, 'Pinejay')),
@@ -356,6 +401,95 @@
     return h('header', { class: 'page-head' },
       h('div', {}, h('h1', {}, title), sub ? h('p', { class: 'sub' }, sub) : null),
       extra || null);
+  }
+
+  // ── Overview ──────────────────────────────────────────────────────────────
+
+  function overviewPage(main) {
+    const t = L().overview;
+    const ct = L().course;
+    const totalLessons = COURSE_ORDER.reduce((sum, id) => sum + lessonCount(id), 0);
+    const totalDone = COURSE_ORDER.reduce((sum, id) => sum + doneCount(id), 0);
+    const activeCourses = COURSE_ORDER.filter((id) => S.course.courses[id].status === 'learning').length;
+    const openReviews = S.review.order.filter((id) => S.review.items[id]?.st === 'open').length;
+    const recordTotal = allRecords().length;
+    const watchedPlaces = S.weather.follow.length;
+    const activeWeather = S.weather.follow.filter((p) => (WEATHER[p]?.watch || []).some((k) => S.weather.alerts[k])).length;
+
+    const headActions = h('div', { class: 'ov-actions' },
+      h('a', { href: '#/chats', class: 'btn primary' }, t.openChats),
+      h('a', { href: '#/course', class: 'btn' }, t.openCourses));
+    main.append(pageHead(t.title, t.sub, headActions));
+
+    const metrics = [
+      { href: '#/course', label: t.metrics.courses, val: `${activeCourses} / ${COURSE_ORDER.length}`, sub: t.metrics.coursesSub(totalDone, totalLessons) },
+      { href: '#/journal', label: t.metrics.journal, val: String(recordTotal), sub: t.metrics.journalSub(S.chat.records.length) },
+      { href: '#/review', label: t.metrics.review, val: String(openReviews), sub: t.metrics.reviewSub(S.review.order.length) },
+      { href: '#/weather', label: t.metrics.weather, val: String(watchedPlaces), sub: t.metrics.weatherSub(activeWeather) },
+    ];
+    main.append(h('section', { class: 'ov-metrics', 'aria-label': t.metricsLabel },
+      metrics.map((m) => h('a', { href: m.href, class: 'ov-metric' },
+        h('span', { class: 'ov-metric-label' }, m.label),
+        h('span', { class: 'ov-metric-val num' }, m.val),
+        h('span', { class: 'ov-metric-sub' }, m.sub)))));
+
+    // Left: Course progress cards
+    const courseCards = COURSE_ORDER.map((id) => {
+      const st = S.course.courses[id];
+      const c = cc(id);
+      const done = doneCount(id);
+      const total = lessonCount(id);
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const pos = st.status === 'waiting' ? ct.planReady : st.status === 'finished' ? ct.allDone : c.lessons[st.pos].t;
+      return h('a', { href: '#/course/' + id, class: 'ov-course-card' },
+        h('div', { class: 'ov-course-top' },
+          h('span', { class: 'ov-course-name' }, c.name),
+          h('span', { class: 'ov-course-status' }, h('i', { class: 'dot ' + st.status }), ct.status[st.status])),
+        h('div', { class: 'ov-course-pos' }, pos),
+        h('div', { class: 'ov-prog-row' },
+          h('div', { class: 'ov-prog-bar' }, h('div', { class: 'ov-prog-fill', style: `width:${pct}%` })),
+          h('span', { class: 'ov-prog-num num' }, `${done} / ${total}`)));
+    });
+
+    // Right: Recent questions (live side questions from courses + preset demo follow-ups)
+    const recentQs = [];
+    for (const id of COURSE_ORDER) {
+      const st = S.course.courses[id];
+      const c = cc(id);
+      for (const idx of Object.keys(st.logs)) {
+        for (const entry of st.logs[idx]) {
+          if (entry.k === 'side' && entry.key && c.side[entry.key]) {
+            recentQs.push({
+              href: '#/course/' + id,
+              source: c.name,
+              tag: ct.lessonN(Number(idx) + 1),
+              q: c.side[entry.key].q,
+              a: c.side[entry.key].a,
+            });
+          }
+        }
+      }
+    }
+    if (recentQs.length < 3) {
+      for (const fallback of t.defaultQuestions) {
+        if (!recentQs.some((x) => x.q === fallback.q)) recentQs.push(fallback);
+      }
+    }
+
+    main.append(h('section', { class: 'ov-grid' },
+      h('div', { class: 'ov-col' },
+        h('div', { class: 'ov-sec-head' },
+          h('h2', {}, t.coursesTitle),
+          h('a', { href: '#/course', class: 'ov-jump' }, t.viewAll, icon('arrowRight'))),
+        h('div', { class: 'ov-courses' }, courseCards)),
+      h('div', { class: 'ov-col' },
+        h('div', { class: 'ov-sec-head' },
+          h('h2', {}, t.questionsTitle),
+          h('a', { href: '#/chats', class: 'ov-jump' }, t.viewChats, icon('arrowRight'))),
+        h('div', { class: 'ov-q-list' }, recentQs.slice(0, 4).map((item) => h('a', { href: item.href, class: 'ov-q-item' },
+          h('div', { class: 'ov-q-meta' }, h('span', {}, item.source), h('span', {}, item.tag)),
+          h('div', { class: 'ov-q-title' }, item.q),
+          h('div', { class: 'ov-q-ans' }, item.a)))))));
   }
 
   // ── Course ────────────────────────────────────────────────────────────────
@@ -1453,7 +1587,7 @@
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  const RENDER = { chats: chatsPage, course: coursePage, journal: journalPage, review: reviewPage, diagrams: diagramsPage, weather: weatherPage };
+  const RENDER = { overview: overviewPage, chats: chatsPage, course: coursePage, journal: journalPage, review: reviewPage, diagrams: diagramsPage, weather: weatherPage };
   let lastPage = null;
 
   function render() {

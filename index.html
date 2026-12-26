@@ -8,18 +8,34 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/pinejay-icon-64.png">
   <link rel="apple-touch-icon" href="assets/pinejay-icon-180.png">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('pinejay-showcase-theme') || 'light';
+        var resolved = t === 'system'
+          ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : (t === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.style.colorScheme = resolved;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Noto+Serif+SC:wght@600&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="site">
     <aside class="rail">
       <div class="rail-head">
-        <div class="brand"><img src="assets/pinejay-icon-64.png" alt="" width="32" height="32">Pinejay</div>
+        <div class="brand"><img src="assets/pinejay-icon-64.png" alt="" width="30" height="30">Pinejay</div>
         <div class="tagline" data-i18n="tagline"></div>
         <div class="langs" role="group" aria-label="Language"></div>
       </div>
       <nav class="nav" aria-label="Pages"></nav>
       <div class="rail-foot">
+        <div class="theme-switch" role="group" aria-label="Appearance"></div>
         <a class="home" href="https://gegeji.github.io/">Wenxuan Xia</a>
       </div>
     </aside>

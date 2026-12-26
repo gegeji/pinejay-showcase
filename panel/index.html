@@ -8,6 +8,18 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="../assets/pinejay-icon-64.png">
   <link rel="apple-touch-icon" href="../assets/pinejay-icon-180.png">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('pinejay-showcase-theme') || 'light';
+        var resolved = t === 'system'
+          ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : (t === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.style.colorScheme = resolved;
+      } catch (_) {}
+    })();
+  </script>
   <link rel="stylesheet" href="panel.css">
 </head>
 <body>

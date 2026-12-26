@@ -9,6 +9,46 @@
     ['ja', '日本語'],
   ];
   const STEP_MS = 1700;
+  const THEME_KEY = 'pinejay-showcase-theme';
+  const THEMES = ['light', 'dark', 'system'];
+  const THEME_ICONS = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    system: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  };
+  const ARROW_RIGHT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+  const ARROW_DOWN_SVG = '<svg class="dir-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5"/></svg>';
+  const ARROW_UP_SVG = '<svg class="dir-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"/></svg>';
+
+  function pickTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (THEMES.includes(saved)) return saved;
+    } catch (e) { /* ignore */ }
+    return 'light';
+  }
+  const darkMql = window.matchMedia('(prefers-color-scheme: dark)');
+  let theme = pickTheme();
+  function applyTheme() {
+    const resolved = theme === 'system' ? (darkMql.matches ? 'dark' : 'light') : theme;
+    document.documentElement.setAttribute('data-theme', resolved);
+    document.documentElement.style.colorScheme = resolved;
+  }
+  darkMql.addEventListener('change', () => { if (theme === 'system') applyTheme(); });
+  applyTheme();
+
+  function iconSvg(markup) {
+    const wrap = document.createElement('span');
+    wrap.style.display = 'inline-flex';
+    wrap.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${markup}</svg>`;
+    return wrap.firstChild;
+  }
+  function inlineSvg(raw) {
+    const wrap = document.createElement('span');
+    wrap.style.display = 'inline-flex';
+    wrap.innerHTML = raw;
+    return wrap.firstChild;
+  }
 
   let lang = pickLang();
   let page = pickPage();
@@ -83,6 +123,24 @@
     }
     tryLink.href = `panel/?lang=${encodeURIComponent(lang)}`;
     tryLink.replaceChildren(h('span', {}, t.ui.tryPanel), h('span', { class: 'try-sub' }, t.ui.tryPanelSub));
+
+    const themeBox = document.querySelector('.theme-switch');
+    if (themeBox) {
+      const labels = t.ui.themes || { light: 'Light', dark: 'Dark', system: 'Auto' };
+      themeBox.setAttribute('aria-label', t.ui.themeLabel || 'Appearance');
+      themeBox.replaceChildren(...THEMES.map((mode) => h('button', {
+        type: 'button',
+        'aria-pressed': String(mode === theme),
+        'aria-label': labels[mode],
+        title: labels[mode],
+        onclick: () => {
+          theme = mode;
+          try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* ignore */ }
+          applyTheme();
+          renderRail();
+        },
+      }, iconSvg(THEME_ICONS[mode]), h('span', {}, labels[mode]))));
+    }
   }
 
   // ── Telegram exhibit ─────────────────────────────────────────────────────
@@ -572,12 +630,12 @@
       h('div', { class: 'feat-list' }, c.features.map(([p, name, desc]) => h('a', { class: 'feat', href: '#' + p },
         h('span', { class: 'feat-name' }, name),
         h('span', { class: 'feat-desc' }, desc),
-        h('span', { class: 'feat-go' }, c.demo, h('span', { 'aria-hidden': 'true' }, ' ›')))))));
+        h('span', { class: 'feat-go' }, c.demo, inlineSvg(ARROW_RIGHT_SVG)))))));
 
     main.append(h('section', { class: 'how' }, h('h2', {}, c.howTitle), h('div', { class: 'how-body' }, c.how.map(para))));
 
     const box = (cls, [cat, title, desc]) => h('div', { class: 'dg-box ' + cls }, cat ? h('div', { class: 'cat' }, cat) : null, h('div', { class: 't' }, title), h('div', { class: 'd' }, desc));
-    const label = (cls, n, text) => h('div', { class: 'dg-label ' + cls }, n ? h('span', { class: 'n' }, n) : null, h('span', {}, text));
+    const label = (cls, n, text, dir) => h('div', { class: 'dg-label ' + cls }, n ? h('span', { class: 'n' }, n) : null, dir ? inlineSvg(dir === 'down' ? ARROW_DOWN_SVG : ARROW_UP_SVG) : null, h('span', {}, text));
     const arrows = `
       <line x1="182" y1="196" x2="272" y2="196" class="a-main"/><path d="M268 191 L276 196 L268 201" class="a-main"/>
       <line x1="278" y1="232" x2="188" y2="232" class="a-reply"/><path d="M192 227 L184 232 L192 237" class="a-reply"/>
@@ -596,12 +654,12 @@
         h('div', { class: 'dg-group' },
           h('div', { class: 'cap' }, d.group),
           d.agents.map((a) => h('div', { class: 'dg-box agent' }, h('div', { class: 't' }, a), h('div', { class: 'd' }, d.agentDesc)))),
-        label('l1', '1', d.arrows.message),
-        label('l6 reply', '6', d.arrows.reply),
-        label('l2 stack', '2', d.arrows.toAgent),
-        label('l5 reply', '5', d.arrows.handsBack),
-        label('l3 stack model', '3', d.arrows.asks),
-        label('l4r model', '4', d.arrows.returns),
+        label('l1', '1', d.arrows.message, 'down'),
+        label('l6 reply', '6', d.arrows.reply, 'up'),
+        label('l2 stack', '2', d.arrows.toAgent, 'down'),
+        label('l5 reply', '5', d.arrows.handsBack, 'up'),
+        label('l3 stack model', '3', d.arrows.asks, 'down'),
+        label('l4r model', '4', d.arrows.returns, 'up'),
         h('div', { class: 'dg-label lk' }, d.arrows.keeps))));
     return () => { stop(); main.classList.remove('stacked', 'home-page'); };
   }
